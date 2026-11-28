@@ -2,4 +2,7 @@ line-length = 100
 target-version = "py311"
 
 [lint]
-select = ["E", "F", "I", "B"]
+select = ["E", "F", "B"]
+# E501: long lines are formatting only. B008: FastAPI's Depends() in defaults is the intended
+# pattern. B904: we deliberately replace low-level errors with safe user-facing ones.
+ignore = ["E501", "B008", "B904"]

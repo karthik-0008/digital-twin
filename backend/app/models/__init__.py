@@ -1,1 +1,5 @@
-"""Database models (added from Sprint 2 onwards)."""
+"""Database models. Import them here so Base.metadata knows every table."""
+from app.models.consent import Consent
+from app.models.profile import Profile
+
+__all__ = ["Consent", "Profile"]

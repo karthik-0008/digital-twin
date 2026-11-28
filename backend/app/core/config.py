@@ -24,10 +24,19 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     frontend_origin: str = "http://localhost:3000"
     database_url: str | None = None
+    supabase_url: str | None = None
+    supabase_anon_key: str | None = None
+    supabase_service_role_key: str | None = None
 
     @property
     def sqlalchemy_url(self) -> str | None:
         return normalize_database_url(self.database_url)
+
+    @property
+    def supabase_base_url(self) -> str | None:
+        if not self.supabase_url:
+            return None
+        return self.supabase_url.strip().rstrip("/")
 
 
 @lru_cache

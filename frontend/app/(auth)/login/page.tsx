@@ -1,15 +1,64 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { type FormEvent, useState } from "react";
+import Shell from "@/components/auth/Shell";
+import { buttonClass, errorClass, inputClass, labelClass } from "@/components/auth/styles";
+import { getMe } from "@/lib/api/account";
+import { errorMessage } from "@/lib/api/errors";
+import { getSupabase } from "@/lib/supabase/client";
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!email.trim() || !password) return setError("Enter your email and password.");
+
+    setBusy(true);
+    try {
+      const { data, error: signInError } = await getSupabase().auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (signInError || !data.session) {
+        setError(signInError?.message ?? "Could not log in.");
+        return;
+      }
+      const me = await getMe(data.session.access_token);
+      router.push(me.profile ? "/profile" : "/onboarding");
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#0b0f1a] text-white">
-      <h1 className="text-2xl font-semibold">Log in</h1>
-      <p className="mt-2 text-sm text-white/60">
-        Not available yet. Authentication is planned for Sprint 2.
+    <Shell title="Log in">
+      {error && <div className={errorClass}>{error}</div>}
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <div>
+          <label className={labelClass} htmlFor="email">Email</label>
+          <input id="email" type="email" autoComplete="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="password">Password</label>
+          <input id="password" type="password" autoComplete="current-password" className={inputClass} value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
+        <button type="submit" className={buttonClass} disabled={busy}>
+          {busy ? "Logging in..." : "Log in"}
+        </button>
+      </form>
+      <p className="mt-4 text-sm text-white/60">
+        New here? <Link href="/register" className="underline">Create an account</Link>
       </p>
-      <Link href="/" className="mt-6 text-sm underline">
-        Back to home
-      </Link>
-    </main>
+    </Shell>
   );
 }
