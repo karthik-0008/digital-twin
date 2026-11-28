@@ -25,6 +25,19 @@ def upsert_profile(db: Session, user_id: uuid.UUID, data: ProfileIn) -> Profile:
     return profile
 
 
+def set_measurements(
+    db: Session, user_id: uuid.UUID, height_cm: float, weight_kg: float
+) -> Profile | None:
+    profile = db.get(Profile, user_id)
+    if profile is None:
+        return None
+    profile.height_cm = height_cm
+    profile.weight_kg = weight_kg
+    db.commit()
+    db.refresh(profile)
+    return profile
+
+
 def delete_profile(db: Session, user_id: uuid.UUID) -> None:
     db.execute(sa_delete(Profile).where(Profile.user_id == user_id))
     db.commit()

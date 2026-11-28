@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.body import MeasurementsOut, PreferencesOut
+
 Gender = Literal["female", "male", "other", "prefer_not_to_say"]
 
 
@@ -47,3 +49,5 @@ class MeOut(BaseModel):
     email: str | None
     profile: ProfileOut | None
     data_processing_consent: bool
+    measurements: MeasurementsOut
+    preferences: PreferencesOut | None

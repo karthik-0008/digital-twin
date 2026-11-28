@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { deleteAccount, getMe, recordConsent, saveProfile } from "./account";
+import {
+  deleteAccount,
+  getMe,
+  recordConsent,
+  saveMeasurements,
+  savePreferences,
+  saveProfile,
+} from "./account";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -34,6 +41,31 @@ describe("account api", () => {
     expect(JSON.parse(init.body)).toEqual({ name: "Asha", age: 25, gender: null, country: "India" });
   });
 
+  it("saves measurements with PUT", async () => {
+    const fn = mockFetch({ height_cm: 172, weight_kg: 68, bmi: 23 });
+    await saveMeasurements("tok", { height_cm: 172, weight_kg: 68 });
+    const [url, init] = fn.mock.calls[0];
+    expect(String(url)).toContain("/api/v1/measurements");
+    expect(init.method).toBe("PUT");
+    expect(JSON.parse(init.body)).toEqual({ height_cm: 172, weight_kg: 68 });
+  });
+
+  it("saves preferences with PUT", async () => {
+    const prefs = {
+      clothing_styles: ["casual"],
+      categories: ["jeans"],
+      budget_min: null,
+      budget_max: 2000,
+      currency: "INR",
+    };
+    const fn = mockFetch(prefs);
+    await savePreferences("tok", prefs);
+    const [url, init] = fn.mock.calls[0];
+    expect(String(url)).toContain("/api/v1/preferences");
+    expect(init.method).toBe("PUT");
+    expect(JSON.parse(init.body)).toEqual(prefs);
+  });
+
   it("records the data processing consent", async () => {
     const fn = mockFetch({});
     await recordConsent("tok", true);
@@ -52,9 +84,8 @@ describe("account api", () => {
       { error: { code: "consent_required", message: "need consent", details: null, request_id: "r" } },
       403,
     );
-    await expect(saveProfile("tok", { name: "A", age: 20, gender: null, country: "IN" })).rejects.toMatchObject({
-      status: 403,
-      code: "consent_required",
-    });
+    await expect(
+      saveProfile("tok", { name: "A", age: 20, gender: null, country: "IN" }),
+    ).rejects.toMatchObject({ status: 403, code: "consent_required" });
   });
 });

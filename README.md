@@ -3,8 +3,9 @@
 Status
 - Sprint 0: procedural avatar prototype (done)
 - Sprint 1: project setup (done)
-- Sprint 2: registration, login, consent, profile, account deletion (this sprint)
-- Planned, not implemented: measurements/BMI, avatar saving, recommendations, try-on, shopping
+- Sprint 2: registration, login, consent, profile, account deletion (done)
+- Sprint 3: measurements, BMI, style preferences and budget (this sprint)
+- Planned, not implemented: avatar saving, recommendations, skincare, try-on, shopping
 
 Structure: frontend/ (Next.js, npm), backend/ (FastAPI), documentation/, .github/
 

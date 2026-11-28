@@ -17,11 +17,34 @@ export interface ProfileInput {
   country: string;
 }
 
+export interface Measurements {
+  height_cm: number | null;
+  weight_kg: number | null;
+  bmi: number | null;
+}
+
+export interface MeasurementsInput {
+  height_cm: number;
+  weight_kg: number;
+}
+
+export interface Preferences {
+  clothing_styles: string[];
+  categories: string[];
+  budget_min: number | null;
+  budget_max: number | null;
+  currency: string;
+}
+
+export type PreferencesInput = Preferences;
+
 export interface Me {
   id: string;
   email: string | null;
   profile: Profile | null;
   data_processing_consent: boolean;
+  measurements: Measurements;
+  preferences: Preferences | null;
 }
 
 export const CONSENT_VERSION = "1.0";
@@ -32,6 +55,20 @@ export const getMe = (token: string) => apiFetch<Me>("/me", { headers: authHeade
 
 export const saveProfile = (token: string, body: ProfileInput) =>
   apiFetch<Profile>("/profile", {
+    method: "PUT",
+    headers: authHeaders(token),
+    body: JSON.stringify(body),
+  });
+
+export const saveMeasurements = (token: string, body: MeasurementsInput) =>
+  apiFetch<Measurements>("/measurements", {
+    method: "PUT",
+    headers: authHeaders(token),
+    body: JSON.stringify(body),
+  });
+
+export const savePreferences = (token: string, body: PreferencesInput) =>
+  apiFetch<Preferences>("/preferences", {
     method: "PUT",
     headers: authHeaders(token),
     body: JSON.stringify(body),
