@@ -32,7 +32,7 @@ export default function LoginPage() {
         return;
       }
       const me = await getMe(data.session.access_token);
-      router.push(me.profile ? "/profile" : "/onboarding");
+      router.push(me.profile ? "/dashboard" : "/onboarding");
     } catch (err) {
       setError(errorMessage(err));
     } finally {

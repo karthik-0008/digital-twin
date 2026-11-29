@@ -64,6 +64,7 @@ def build_context(authenticated: bool):
 
     return types.SimpleNamespace(
         app=app,
+        session=session_factory,
         client=TestClient(app),
         login=lambda user: current.__setitem__("user", user),
     )

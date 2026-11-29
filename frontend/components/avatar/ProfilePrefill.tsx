@@ -19,7 +19,7 @@ export default function ProfilePrefill() {
         if (cancelled) return;
         const { height_cm, weight_kg } = me.measurements;
         const store = useAvatarStore.getState();
-        if (height_cm !== null && weight_kg !== null && !store.dirty) {
+        if (height_cm !== null && weight_kg !== null && !store.dirty && store.avatarId === null) {
           store.loadFromProfile(height_cm, weight_kg);
         }
       })

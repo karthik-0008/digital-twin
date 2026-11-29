@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.auth import AuthUser
 from app.core.config import Settings
 from app.core.errors import AppError
+from app.repositories import avatars as avatars_repo
 from app.repositories import consents, profiles
 from app.repositories import preferences as preferences_repo
 
@@ -39,6 +40,7 @@ def delete_auth_user(user_id: uuid.UUID, settings: Settings) -> None:
 def delete_account(db: Session, user: AuthUser, settings: Settings) -> None:
     # Login first: if this fails nothing is removed and the user can retry.
     delete_auth_user(user.id, settings)
+    avatars_repo.delete_all_for_user(db, user.id)
     preferences_repo.delete_preferences(db, user.id)
     profiles.delete_profile(db, user.id)
     consents.delete_all_consents(db, user.id)

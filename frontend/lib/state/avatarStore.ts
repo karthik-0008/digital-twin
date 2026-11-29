@@ -13,6 +13,7 @@ import {
   type NumericBodyKey,
   type NumericFaceKey,
   clamp,
+  migrateParams,
 } from "../avatar/params";
 
 export type ViewName = "front" | "side" | "back" | "face";
@@ -25,6 +26,10 @@ interface AvatarState {
   params: AvatarParams;
   view: ViewName;
   dirty: boolean; // true once the user has changed something
+  avatarId: string | null; // the saved avatar being edited, or null for a new one
+  avatarName: string;
+  savedName: string; // the name as last saved
+  savedSnapshot: string | null; // the numbers as last saved, as text
   setBody: (key: NumericBodyKey, value: number) => void;
   setBodyShape: (shape: Exclude<BodyShape, "custom">) => void;
   setFaceNumber: (key: NumericFaceKey, value: number) => void;
@@ -33,6 +38,11 @@ interface AvatarState {
   setAppearance: (patch: Partial<AppearanceParams>) => void;
   setView: (v: ViewName) => void;
   loadFromProfile: (heightCm: number, weightKg: number) => void;
+  setAvatarName: (name: string) => void;
+  loadAvatar: (id: string, name: string, params: unknown) => void;
+  markSaved: (id: string, name: string, params: AvatarParams) => void;
+  revertToSaved: () => void;
+  newAvatar: () => void;
   reset: () => void;
 }
 
@@ -40,6 +50,10 @@ export const useAvatarStore = create<AvatarState>((set) => ({
   params: DEFAULT_PARAMS,
   view: "front",
   dirty: false,
+  avatarId: null,
+  avatarName: "",
+  savedName: "",
+  savedSnapshot: null,
 
   setBody: (key, value) =>
     set((s) => ({
@@ -123,5 +137,69 @@ export const useAvatarStore = create<AvatarState>((set) => ({
       };
     }),
 
+  setAvatarName: (avatarName) => set({ avatarName }),
+
+  // Open a saved avatar. Untrusted data is checked and repaired by migrateParams.
+  loadAvatar: (id, name, raw) => {
+    const params = migrateParams(raw);
+    set({
+      params,
+      avatarId: id,
+      avatarName: name,
+      savedName: name,
+      savedSnapshot: JSON.stringify(params),
+      dirty: false,
+    });
+  },
+
+  // Remember that the current numbers and name are now saved.
+  markSaved: (id, name, params) =>
+    set({
+      avatarId: id,
+      avatarName: name,
+      savedName: name,
+      savedSnapshot: JSON.stringify(params),
+      dirty: false,
+    }),
+
+  revertToSaved: () =>
+    set((s) =>
+      s.savedSnapshot === null
+        ? {}
+        : {
+            params: migrateParams(JSON.parse(s.savedSnapshot)),
+            avatarName: s.savedName,
+            dirty: false,
+          },
+    ),
+
+  // Start a fresh, unsaved avatar.
+  newAvatar: () =>
+    set({
+      params: DEFAULT_PARAMS,
+      view: "front",
+      dirty: false,
+      avatarId: null,
+      avatarName: "",
+      savedName: "",
+      savedSnapshot: null,
+    }),
+
+  // Back to the default look. Keeps which saved avatar is open, so nothing is lost until saved.
   reset: () => set({ params: DEFAULT_PARAMS, view: "front", dirty: false }),
 }));
+
+export interface SaveStatusInput {
+  params: AvatarParams;
+  avatarId: string | null;
+  avatarName: string;
+  savedName: string;
+  savedSnapshot: string | null;
+  dirty: boolean;
+}
+
+// Are there changes that are not saved yet?
+export function hasUnsavedChanges(s: SaveStatusInput): boolean {
+  if (s.avatarId === null) return s.dirty;
+  return JSON.stringify(s.params) !== s.savedSnapshot || s.avatarName.trim() !== s.savedName;
+}

@@ -25,6 +25,7 @@ import {
   SKIN_TONES,
 } from "@/lib/avatar/options";
 import { type ViewName, useAvatarStore } from "@/lib/state/avatarStore";
+import SavePanel from "./SavePanel";
 
 const VIEWS: ViewName[] = ["front", "side", "back", "face"];
 type Tab = "face" | "body" | "style";
@@ -159,7 +160,7 @@ export default function ControlPanel() {
   return (
     <aside className="w-80 shrink-0 overflow-y-auto border-r border-white/10 bg-[#0f1424] p-5 text-sm text-white">
       <h1 className="mb-1 text-lg font-semibold">Digital Twin Studio</h1>
-      <p className="mb-4 text-xs text-white/50">Your changes are not saved yet (coming in Sprint 5).</p>
+      <SavePanel />
 
       <div className="mb-4 flex gap-2">
         {VIEWS.map((v) => (

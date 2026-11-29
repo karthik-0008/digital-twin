@@ -5,8 +5,9 @@ Status
 - Sprint 1: project setup (done)
 - Sprint 2: registration, login, consent, profile, account deletion (done)
 - Sprint 3: measurements, BMI, style preferences and budget (done)
-- Sprint 4: avatar studio with face, body, hair and facial hair customisation (this sprint)
-- Planned, not implemented: saving avatars, recommendations, skincare, try-on, shopping
+- Sprint 4: avatar studio with face, body, hair and facial hair customisation (done)
+- Sprint 5: saving and editing avatars, digital twin dashboard (this sprint)
+- Planned, not implemented: recommendations, skincare, try-on, shopping
 
 Structure: frontend/ (Next.js, npm), backend/ (FastAPI), documentation/, .github/
 
