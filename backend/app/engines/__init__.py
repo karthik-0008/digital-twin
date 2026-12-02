@@ -1,0 +1,1 @@
+"""Rule-based engines (no AI model, no database). Pure functions that are easy to test."""

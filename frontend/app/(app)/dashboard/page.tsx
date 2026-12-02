@@ -147,7 +147,8 @@ export default function DashboardPage() {
         ))}
       </ul>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-2">
+      <div className="mt-8 grid gap-3 sm:grid-cols-3">
+        <Link href="/fashion" className={`${secondaryButtonClass} block text-center`}>Fashion ideas</Link>
         <Link href="/profile" className={`${secondaryButtonClass} block text-center`}>Profile and measurements</Link>
         <Link href="/settings" className={`${secondaryButtonClass} block text-center`}>Settings</Link>
       </div>

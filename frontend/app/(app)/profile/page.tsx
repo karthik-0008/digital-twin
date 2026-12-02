@@ -193,6 +193,7 @@ export default function ProfilePage() {
 
       <div className="mt-8 space-y-3">
         <Link href="/dashboard" className={`${secondaryButtonClass} block text-center`}>My digital twin</Link>
+        <Link href="/fashion" className={`${secondaryButtonClass} block text-center`}>Fashion ideas</Link>
         <Link href="/studio" className={`${secondaryButtonClass} block text-center`}>Open the studio</Link>
         <Link href="/settings" className={`${secondaryButtonClass} block text-center`}>Settings</Link>
       </div>

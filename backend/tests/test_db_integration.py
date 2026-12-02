@@ -23,7 +23,7 @@ def _query(sql: str):
 def test_tables_exist_with_row_level_security():
     rows = _query(
         "select relname, relrowsecurity from pg_class "
-        "where relname in ('profiles', 'consents', 'preferences', 'avatars', 'avatar_versions') "
+        "where relname in ('profiles', 'consents', 'preferences', 'avatars', 'avatar_versions', 'skin_profiles') "
         "and relnamespace = 'public'::regnamespace"
     )
     found = {row[0]: row[1] for row in rows}
@@ -33,6 +33,7 @@ def test_tables_exist_with_row_level_security():
         "preferences": True,
         "avatars": True,
         "avatar_versions": True,
+        "skin_profiles": True,
     }
 
 
